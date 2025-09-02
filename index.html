@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ghostscript Bot - Ultimate WhatsApp Automation</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        :root {
+            --primary: #00ffff;
+            --secondary: #00ff00;
+            --accent: #ff00ff;
+            --dark: #0d0d0d;
+            --darker: #050505;
+            --medium: #1a1a1a;
+            --light: #e0e0e0;
+            --transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', Arial, sans-serif;
+            background-color: var(--darker);
+            color: var(--light);
+            line-height: 1.6;
+            overflow-x: hidden;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        #three-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        header {
+            background-color: rgba(13, 13, 13, 0.8);
+            padding: 15px 0;
+            box-shadow: 0 2px 20px rgba(0, 255, 255, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0, 255, 255, 0.2);
+        }
+
+        header h1 {
+            margin: 0;
+            color: var(--primary);
+            font-size: 2em;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.7);
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-links {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+        }
+
+        .nav-links li {
+            margin-left: 30px;
+            position: relative;
+        }
+
+        .nav-links a {
+            color: var(--light);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1em;
+            transition: var(--transition);
+            padding: 8px 15px;
+            border-radius: 20px;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+            background: rgba(0, 255, 255, 0.1);
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.4);
+        }
+
+        .nav-links a::before {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary);
+            transition: var(--transition);
+        }
+
+        .nav-links a:hover::before {
+            width: 100%;
+        }
+
+        /* Burger Menu (Mobile) */
+        .burger {
+            display: none;
+            cursor: pointer;
+            flex-direction: column;
+            justify-content: space-around;
+            width: 30px;
+            height: 25px;
+            z-index: 1001;
+        }
+
+        .burger div {
+            width: 30px;
+            height: 3px;
+            background-color: var(--light);
+            border-radius: 5px;
+            transition: var(--transition);
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, rgba(42, 42, 42, 0.7), rgba(26, 26, 26, 0.7));
+            text-align: center;
+            padding: 100px 20px;
+            border-radius: 20px;
+            margin: 60px auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0, 255, 255, 0.1) 0%, transparent 70%);
+            animation: pulse 15s infinite linear;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .hero h2 {
+            color: var(--secondary);
+            font-size: 3em;
+            margin-bottom: 20px;
+            text-shadow: 0 0 15px rgba(0, 255, 0, 0.7);
+            background: linear-gradient(45deg, var(--secondary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+        }
+
+        .hero p {
+            font-size: 1.2em;
+            max-width: 800px;
+            margin: 0 auto 40px auto;
+            color: rgba(224, 224, 224, 0.9);
+        }
+
+        .btn {
+            display: inline-block;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: var(--dark);
+            padding: 15px 35px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 700;
+            transition: var(--transition);
+            box-shadow: 0 5px 20px rgba(0, 255, 255, 0.5);
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+            border: none;
+            font-size: 1.1em;
+            letter-spacing: 1px;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: 0.5s;
+            z-index: -1;
+        }
+
+        .btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 10px 25px rgba(0, 255, 255, 0.7);
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        /* Commands Section */
+        .commands-section,
+        .how-to-use-section {
+            background: rgba(42, 42, 42, 0.7);
+            padding: 60px 30px;
+            border-radius: 20px;
+            margin: 60px auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+        }
+
+        .commands-section h2,
+        .how-to-use-section h2 {
+            color: var(--secondary);
+            font-size: 2.5em;
+            margin-bottom: 40px;
+            text-align: center;
+            text-shadow: 0 0 15px rgba(0, 255, 0, 0.5);
+            background: linear-gradient(45deg, var(--secondary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+        }
+
+        .search-bar {
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .search-bar input {
+            width: 100%;
+            max-width: 600px;
+            padding: 15px 25px;
+            border: 2px solid var(--primary);
+            border-radius: 30px;
+            background-color: rgba(26, 26, 26, 0.8);
+            color: var(--light);
+            font-size: 1.1em;
+            outline: none;
+            transition: var(--transition);
+            box-shadow: 0 5px 15px rgba(0, 255, 255, 0.2);
+        }
+
+        .search-bar input::placeholder {
+            color: #a0a0a0;
+        }
+
+        .search-bar input:focus {
+            border-color: var(--secondary);
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
+            transform: scale(1.02);
+        }
+
+        .search-bar i {
+            position: absolute;
+            right: calc(50% - 280px);
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary);
+            font-size: 1.2em;
+        }
+
+        .command-category {
+            margin-bottom: 40px;
+            background: rgba(26, 26, 26, 0.8);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.4);
+            transition: var(--transition);
+            border: 1px solid rgba(0, 255, 255, 0.1);
+        }
+
+        .command-category:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 255, 255, 0.3);
+        }
+
+        .category-header {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            color: var(--dark);
+            padding: 20px 25px;
+            font-size: 1.5em;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: var(--transition);
+        }
+
+        .category-header:hover {
+            background: linear-gradient(90deg, var(--secondary), var(--primary));
+        }
+
+        .category-header .arrow {
+            font-size: 1.2em;
+            transition: var(--transition);
+        }
+
+        .command-category.collapsed .arrow {
+            transform: rotate(-90deg);
+        }
+
+        .command-list {
+            padding: 25px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .command-item {
+            background: linear-gradient(145deg, rgba(42, 42, 42, 0.8), rgba(26, 26, 26, 0.8));
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transition: var(--transition);
+            border: 1px solid rgba(0, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .command-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--primary), var(--secondary));
+            transition: var(--transition);
+        }
+
+        .command-item:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 10px 25px rgba(0, 255, 255, 0.3);
+        }
+
+        .command-item:hover::before {
+            width: 8px;
+        }
+
+        .command-item h3 {
+            color: var(--secondary);
+            font-size: 1.3em;
+            margin-top: 0;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .command-item h3 i {
+            margin-right: 10px;
+            color: var(--primary);
+        }
+
+        .command-item p {
+            font-size: 1em;
+            margin-bottom: 12px;
+            color: rgba(224, 224, 224, 0.9);
+        }
+
+        .command-item strong {
+            color: var(--primary);
+        }
+
+        .command-item code {
+            background-color: rgba(26, 26, 26, 0.8);
+            color: var(--light);
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 0.95em;
+            border: 1px solid rgba(0, 255, 255, 0.2);
+        }
+
+        /* How to Use Section */
+        .how-to-use-section .usage-guide {
+            background: rgba(26, 26, 26, 0.8);
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(0, 255, 255, 0.1);
+        }
+
+        .how-to-use-section h3 {
+            color: var(--primary);
+            font-size: 1.8em;
+            margin-top: 0;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .how-to-use-section h3 i {
+            margin-right: 15px;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .how-to-use-section p,
+        .how-to-use-section ul {
+            font-size: 1.1em;
+            margin-bottom: 20px;
+            color: rgba(224, 224, 224, 0.9);
+        }
+
+        .how-to-use-section ul {
+            list-style: none;
+        }
+
+        .how-to-use-section ul li {
+            margin-bottom: 12px;
+            padding-left: 30px;
+            position: relative;
+        }
+
+        .how-to-use-section ul li::before {
+            content: '➜';
+            position: absolute;
+            left: 0;
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .how-to-use-section code {
+            background-color: rgba(42, 42, 42, 0.8);
+            color: var(--secondary);
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            border: 1px solid rgba(0, 255, 0, 0.2);
+        }
+
+        /* Footer */
+        footer {
+            background-color: rgba(13, 13, 13, 0.9);
+            color: #a0a0a0;
+            text-align: center;
+            padding: 30px 0;
+            margin-top: 80px;
+            box-shadow: 0 -5px 20px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            border-top: 1px solid rgba(0, 255, 255, 0.2);
+        }
+
+        .footer-links {
+            margin: 20px 0;
+        }
+
+        .footer-links a {
+            color: var(--primary);
+            text-decoration: none;
+            margin: 0 20px;
+            transition: var(--transition);
+            font-size: 1.2em;
+        }
+
+        .footer-links a:hover {
+            color: var(--secondary);
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.7);
+        }
+
+        .social-icons {
+            margin-top: 20px;
+        }
+
+        .social-icons a {
+            display: inline-block;
+            margin: 0 15px;
+            width: 45px;
+            height: 45px;
+            background: rgba(26, 26, 26, 0.8);
+            border-radius: 50%;
+            color: var(--primary);
+            line-height: 45px;
+            font-size: 1.2em;
+            transition: var(--transition);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .social-icons a:hover {
+            transform: translateY(-5px) rotate(10deg);
+            color: var(--secondary);
+            box-shadow: 0 8px 20px rgba(0, 255, 255, 0.4);
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: var(--dark);
+        }
+
+        /* Floating elements */
+        .floating {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0, 255, 255, 0.2) 0%, transparent 70%);
+            animation: float 15s infinite linear;
+            z-index: -1;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+            50% {
+                transform: translate(20px, 20px) rotate(180deg);
+            }
+            100% {
+                transform: translate(0, 0) rotate(360deg);
+            }
+        }
+
+        /* Mobile Styles */
+        @media (max-width: 768px) {
+            .nav-links {
+                position: fixed;
+                right: 0;
+                top: 70px;
+                height: calc(100vh - 70px);
+                background: rgba(13, 13, 13, 0.95);
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                width: 70%;
+                transform: translateX(100%);
+                transition: transform 0.5s ease-in;
+                padding-top: 50px;
+                backdrop-filter: blur(10px);
+            }
+
+            .nav-links li {
+                margin: 25px 0;
+            }
+
+            .burger {
+                display: flex;
+            }
+
+            .nav-active {
+                transform: translateX(0%);
+            }
+
+            /* Burger Animation */
+            .toggle .line1 {
+                transform: rotate(-45deg) translate(-5px, 6px);
+            }
+            .toggle .line2 {
+                opacity: 0;
+            }
+            .toggle .line3 {
+                transform: rotate(45deg) translate(-5px, -6px);
+            }
+
+            .hero h2 {
+                font-size: 2.2em;
+            }
+
+            .commands-section h2,
+            .how-to-use-section h2 {
+                font-size: 2em;
+            }
+
+            .command-list {
+                grid-template-columns: 1fr;
+            }
+
+            .search-bar i {
+                right: 20px;
+            }
+        }
+
+        /* Additional animations */
+        @keyframes glow {
+            0% {
+                box-shadow: 0 0 5px rgba(0, 255, 255, 0.5);
+            }
+            50% {
+                box-shadow: 0 0 20px rgba(0, 255, 255, 0.8), 0 0 30px rgba(0, 255, 255, 0.6);
+            }
+            100% {
+                box-shadow: 0 0 5px rgba(0, 255, 255, 0.5);
+            }
+        }
+
+        .glow-effect {
+            animation: glow 2s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div id="three-bg"></div>
+    
+    <!-- Floating elements for visual effect -->
+    <div class="floating" style="width: 300px; height: 300px; top: 10%; left: 5%; animation-duration: 20s;"></div>
+    <div class="floating" style="width: 200px; height: 200px; top: 70%; left: 80%; animation-duration: 15s; animation-delay: -5s;"></div>
+    <div class="floating" style="width: 150px; height: 150px; top: 20%; left: 80%; animation-duration: 25s; animation-delay: -10s;"></div>
+    <div class="floating" style="width: 250px; height: 250px; top: 60%; left: 10%; animation-duration: 18s; animation-delay: -7s;"></div>
+
+    <header>
+        <div class="container">
+            <h1>Ghostscript Bot <i class="fas fa-robot"></i></h1>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="#home"><i class="fas fa-home"></i> Home</a></li>
+                    <li><a href="#commands"><i class="fas fa-terminal"></i> Commands</a></li>
+                    <li><a href="#how-to-use"><i class="fas fa-book"></i> Guide</a></li>
+                </ul>
+                <div class="burger" id="burger-menu">
+                    <div class="line1"></div>
+                    <div class="line2"></div>
+                    <div class="line3"></div>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section id="home" class="hero">
+            <div class="container">
+                <h2>Ultimate WhatsApp Automation</h2>
+                <p>Ghostscript Bot is a powerful multi-feature WhatsApp automation tool with advanced capabilities for groups and individuals. It helps you manage your chats, enhance group safety, provide fun commands, and automate tasks with cutting-edge features.</p>
+                <p>Explore its powerful features and learn how to use them effectively.</p>
+                <a href="#commands" class="btn">Explore Commands <i class="fas fa-arrow-down"></i></a>
+            </div>
+        </section>
+
+        <section id="commands" class="commands-section">
+            <div class="container">
+                <h2>Command Library</h2>
+                <div class="search-bar">
+                    <input type="text" id="command-search" placeholder="Search commands...">
+                    <i class="fas fa-search"></i>
+                </div>
+                <div id="commands-list">
+                    <!-- Commands will be dynamically loaded here by JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <section id="how-to-use" class="how-to-use-section">
+            <div class="container">
+                <h2>How to Use the Bot</h2>
+                <div class="usage-guide">
+                    <h3><i class="fas fa-star"></i> Basic Usage</h3>
+                    <p>To use any command, simply type the command prefix (a dot ".") followed by the command name in your WhatsApp chat. For example, to get help, type <code>.help</code>.</p>
+
+                    <h3><i class="fas fa-user-tag"></i> Tagging Users</h3>
+                    <p>Some commands require you to tag a user. You can do this by typing <code>@</code> followed by their name or selecting them from your contacts. Example: <code>.ban @username</code></p>
+
+                    <h3><i class="fas fa-code"></i> Placeholders</h3>
+                    <p>Commands often use placeholders like <code>&lt;text&gt;</code> or <code>&lt;link&gt;</code>. Replace these with your actual input.</p>
+                    <ul>
+                        <li><code>&lt;text&gt;</code>: Any text input, e.g., <code>.tts Hello World</code></li>
+                        <li><code>&lt;link&gt;</code>: A valid URL, e.g., <code>.ss https://google.com</code></li>
+                        <li><code>&lt;number&gt;</code>: A phone number, e.g., <code>.dossier 2348012345678</code></li>
+                        <li><code>&lt;song_name&gt;</code>: The name of a song, e.g., <code>.play Faded Alan Walker</code></li>
+                        <li><code>&lt;city&gt;</code>: The name of a city, e.g., <code>.weather London</code></li>
+                    </ul>
+
+                    <h3><i class="fas fa-shield-alt"></i> Special Features</h3>
+                    <p><strong>.sp</strong> - Save profile pictures: Reply to someone's image with <code>.sp</code> to save it as a sticker</p>
+                    <p><strong>.vv</strong> - View once saver: Reply to a view-once message with <code>.vv</code> to save it (sent to bot owner)</p>
+                    <p><strong>.antidelete</strong> - Track deleted messages: When enabled, saves messages that get deleted and reports to bot owner</p>
+
+                    <h3><i class="fas fa-lock"></i> Permissions</h3>
+                    <p>Some commands are restricted:</p>
+                    <ul>
+                        <li><strong>Admin Only:</strong> Can only be used by group administrators.</li>
+                        <li><strong>Owner Only:</strong> Can only be used by the bot owner.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 202 Ghostscript Bot. All rights reserved.</p>
+            <div class="footer-links">
+                <a href="https://wa.me/2349073073347" target="_blank"><i class="fab fa-whatsapp"></i> Contact Owner</a>
+            </div>
+            <div class="social-icons">
+                <a href="#"><i class="fab fa-whatsapp"></i></a>
+                <a href="#"><i class="fab fa-telegram"></i></a>
+                <a href="#"><i class="fab fa-github"></i></a>
+                <a href="#"><i class="fab fa-discord"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Three.js background animation
+        function initThreeBackground() {
+            const container = document.getElementById('three-bg');
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ alpha: true });
+            
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            container.appendChild(renderer.domElement);
+            
+            // Create particles
+            const particlesGeometry = new THREE.BufferGeometry();
+            const particlesCount = 2000;
+            
+            const posArray = new Float32Array(particlesCount * 3);
+            const colorArray = new Float32Array(particlesCount * 3);
+            
+            for (let i = 0; i < particlesCount * 3; i++) {
+                posArray[i] = (Math.random() - 0.5) * 10;
+                colorArray[i] = Math.random();
+            }
+            
+            particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+            particlesGeometry.setAttribute('color', new THREE.BufferAttribute(colorArray, 3));
+            
+            // Create material
+            const particlesMaterial = new THREE.PointsMaterial({
+                size: 0.05,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.8
+            });
+            
+            // Create points system
+            const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+            scene.add(particlesMesh);
+            
+            camera.position.z = 5;
+            
+            // Animation
+            function animate() {
+                requestAnimationFrame(animate);
+                
+                particlesMesh.rotation.x += 0.0005;
+                particlesMesh.rotation.y += 0.001;
+                
+                renderer.render(scene, camera);
+            }
+            
+            animate();
+            
+            // Handle window resize
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+        
+        // Initialize Three.js background
+        initThreeBackground();
+
+        // Command data with updated commands as requested
+        const commandsData = [
+            {
+                category: "General",
+                icon: "fas fa-cog",
+                commands: [
+                    { syntax: ".help or .menu", description: "Displays the bot's command list.", example: ".help" },
+                    { syntax: ".ping", description: "Checks the bot's response time.", example: ".ping" },
+                    { syntax: ".alive", description: "Checks if the bot is online and responsive.", example: ".alive" },
+                    { syntax: ".tts <text>", description: "Converts text to speech.", example: ".tts Hello World" },
+                    { syntax: ".owner", description: "Displays the bot owner's contact information.", example: ".owner" },
+                    { syntax: ".jid", description: "Gets the JID (WhatsApp ID) of the current chat.", example: ".jid" }
+                ]
+            },
+            {
+                category: "Media Tools",
+                icon: "fas fa-photo-video",
+                commands: [
+                    { syntax: ".sp <reply to image>", description: "Saves profile picture from the replied image. The bot will download the image and send it back as a profile picture. The image is saved with high quality.", example: ".sp (reply to image)" },
+                    { syntax: ".vv <reply to view once>", description: "Saves view-once media. When you reply to a view-once message with this command, the bot will extract the media and send it to the bot owner's private chat for preservation.", example: ".vv (reply to view once message)" },
+                    { syntax: ".sticker <reply to image>", description: "Converts an image to a sticker.", example: ".sticker (reply to image)" },
+                    { syntax: ".blur <image>", description: "Applies a blur effect to an image.", example: ".blur (reply to image)" }
+                ]
+            },
+            {
+                category: "Anti-Delete System",
+                icon: "fas fa-trash-restore",
+                commands: [
+                    { syntax: ".antidelete <on/off>", description: "Manages the anti-delete feature. When enabled, the bot saves all messages and media in a temporary storage. If a message is deleted by the sender, the bot will send a report to the bot owner with details about the deleted content, including who deleted it, original sender, and the content itself. Media files are also preserved.", example: ".antidelete on" },
+                    { syntax: ".cleartmp", description: "Clears temporary files from the anti-delete system.", example: ".cleartmp" }
+                ]
+            },
+            {
+                category: "Admin",
+                icon: "fas fa-shield-alt",
+                commands: [
+                    { syntax: ".ban @user", description: "Bans a user from the group.", example: ".ban @2348012345678" },
+                    { syntax: ".promote @user", description: "Promotes a user to group admin.", example: ".promote @2348012345678" },
+                    { syntax: ".mute <minutes>", description: "Mutes the group for a specified duration.", example: ".mute 10" },
+                    { syntax: ".antilink", description: "Manages anti-link protection in the group.", example: ".antilink on" }
+                ]
+            },
+            {
+                category: "Fun & Games",
+                icon: "fas fa-gamepad",
+                commands: [
+                    { syntax: ".joke", description: "Tells a random joke.", example: ".joke" },
+                    { syntax: ".quote", description: "Generates a random quote.", example: ".quote" },
+                    { syntax: ".8ball <question>", description: "Answers a yes/no question with a magic 8-ball response.", example: ".8ball Will I be rich?" },
+                    { syntax: ".tictactoe @user", description: "Starts a Tic-Tac-Toe game with a user.", example: ".tictactoe @2348012345678" }
+                ]
+            },
+            {
+                category: "AI Tools",
+                icon: "fas fa-robot",
+                commands: [
+                    { syntax: ".gpt <question>", description: "Asks a question to the GPT AI model.", example: ".gpt What is AI?" },
+                    { syntax: ".imagine <prompt>", description: "Generates an image from a text prompt.", example: ".imagine a cat astronaut" }
+                ]
+            }
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const commandsListDiv = document.getElementById('commands-list');
+            const searchInput = document.getElementById('command-search');
+            const burgerMenu = document.getElementById('burger-menu');
+            const navLinks = document.querySelector('.nav-links');
+
+            function displayCommands(filterText = '') {
+                commandsListDiv.innerHTML = '';
+                const lowerCaseFilter = filterText.toLowerCase();
+
+                commandsData.forEach(categoryData => {
+                    const filteredCommands = categoryData.commands.filter(cmd => 
+                        cmd.syntax.toLowerCase().includes(lowerCaseFilter) ||
+                        cmd.description.toLowerCase().includes(lowerCaseFilter)
+                    );
+
+                    if (filteredCommands.length > 0) {
+                        const categoryDiv = document.createElement('div');
+                        categoryDiv.classList.add('command-category');
+
+                        const categoryHeader = document.createElement('div');
+                        categoryHeader.classList.add('category-header');
+                        categoryHeader.innerHTML = `
+                            <h3><i class="${categoryData.icon}"></i> ${categoryData.category}</h3>
+                            <span class="arrow">&#9660;</span>
+                        `;
+                        categoryDiv.appendChild(categoryHeader);
+
+                        const commandListDiv = document.createElement('div');
+                        commandListDiv.classList.add('command-list');
+
+                        filteredCommands.forEach(command => {
+                            const commandItemDiv = document.createElement('div');
+                            commandItemDiv.classList.add('command-item');
+                            commandItemDiv.innerHTML = `
+                                <h3><i class="fas fa-terminal"></i> <code>${command.syntax}</code></h3>
+                                <p>${command.description}</p>
+                                <p><strong>Example:</strong> <code>${command.example}</code></p>
+                            `;
+                            commandListDiv.appendChild(commandItemDiv);
+                        });
+
+                        categoryDiv.appendChild(commandListDiv);
+                        commandsListDiv.appendChild(categoryDiv);
+
+                        // Add toggle functionality
+                        categoryHeader.addEventListener('click', () => {
+                            categoryDiv.classList.toggle('collapsed');
+                        });
+                    }
+                });
+            }
+
+            // Initial display
+            displayCommands();
+
+            // Search functionality
+            searchInput.addEventListener('input', (e) => {
+                displayCommands(e.target.value);
+            });
+
+            // Mobile menu toggle
+            burgerMenu.addEventListener('click', () => {
+                navLinks.classList.toggle('nav-active');
+                burgerMenu.classList.toggle('toggle');
+            });
+
+            // Close mobile menu when a link is clicked
+            document.querySelectorAll('.nav-links a').forEach(link => {
+                link.addEventListener('click', () => {
+                    navLinks.classList.remove('nav-active');
+                    burgerMenu.classList.remove('toggle');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
